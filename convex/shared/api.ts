@@ -10,10 +10,6 @@ import type { httpRouter } from "../functions/http";
 import type { tables } from "../functions/schema";
 
 export const api = {
-  messages: {
-    create: createApiLeaf<"mutation", typeof import("../functions/messages").create>(createGeneratedFunctionReference<"mutation", "public", typeof import("../functions/messages").create>("messages:create"), { type: "mutation" }),
-    list: createApiLeaf<"query", typeof import("../functions/messages").list>(createGeneratedFunctionReference<"query", "public", typeof import("../functions/messages").list>("messages:list"), { type: "query" }),
-  },
   http: undefined as unknown as typeof httpRouter,
   _http: {
   },

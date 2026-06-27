@@ -27,6 +27,49 @@ import type { GenericId } from "convex/values";
  */
 
 export type DataModel = {
+  account: {
+    document: {
+      accessToken?: null | string;
+      accessTokenExpiresAt?: null | number;
+      accountId: string;
+      createdAt: number;
+      idToken?: null | string;
+      password?: null | string;
+      providerId: string;
+      refreshToken?: null | string;
+      refreshTokenExpiresAt?: null | number;
+      scope?: null | string;
+      updatedAt: number;
+      userId: string;
+      _id: Id<"account">;
+      _creationTime: number;
+    };
+    fieldPaths:
+      | "_creationTime"
+      | "_id"
+      | "accessToken"
+      | "accessTokenExpiresAt"
+      | "accountId"
+      | "createdAt"
+      | "idToken"
+      | "password"
+      | "providerId"
+      | "refreshToken"
+      | "refreshTokenExpiresAt"
+      | "scope"
+      | "updatedAt"
+      | "userId";
+    indexes: {
+      by_id: ["_id"];
+      by_creation_time: ["_creationTime"];
+      accountId: ["accountId", "_creationTime"];
+      accountId_providerId: ["accountId", "providerId", "_creationTime"];
+      providerId_userId: ["providerId", "userId", "_creationTime"];
+      userId: ["userId", "_creationTime"];
+    };
+    searchIndexes: {};
+    vectorIndexes: {};
+  };
   aggregate_bucket: {
     document: {
       count: number;
@@ -258,9 +301,164 @@ export type DataModel = {
     searchIndexes: {};
     vectorIndexes: {};
   };
-  messages: {
-    document: { body: string; _id: Id<"messages">; _creationTime: number };
-    fieldPaths: "_creationTime" | "_id" | "body";
+  contacts: {
+    document: {
+      firstName: string;
+      lastName: string;
+      orgId: string;
+      _id: Id<"contacts">;
+      _creationTime: number;
+    };
+    fieldPaths: "_creationTime" | "_id" | "firstName" | "lastName" | "orgId";
+    indexes: {
+      by_id: ["_id"];
+      by_creation_time: ["_creationTime"];
+      by_org: ["orgId", "_creationTime"];
+    };
+    searchIndexes: {};
+    vectorIndexes: {};
+  };
+  documentContacts: {
+    document: {
+      contactId: Id<"contacts">;
+      documentId: Id<"documents">;
+      orgId: string;
+      _id: Id<"documentContacts">;
+      _creationTime: number;
+    };
+    fieldPaths: "_creationTime" | "_id" | "contactId" | "documentId" | "orgId";
+    indexes: {
+      by_id: ["_id"];
+      by_creation_time: ["_creationTime"];
+      by_contact_and_org: ["orgId", "contactId", "_creationTime"];
+      by_document_and_org: ["orgId", "documentId", "_creationTime"];
+      by_org: ["orgId", "_creationTime"];
+      unique_document_contact: [
+        "orgId",
+        "documentId",
+        "contactId",
+        "_creationTime",
+      ];
+    };
+    searchIndexes: {};
+    vectorIndexes: {};
+  };
+  documentProperties: {
+    document: {
+      documentId: Id<"documents">;
+      orgId: string;
+      propertyId: Id<"properties">;
+      _id: Id<"documentProperties">;
+      _creationTime: number;
+    };
+    fieldPaths: "_creationTime" | "_id" | "documentId" | "orgId" | "propertyId";
+    indexes: {
+      by_id: ["_id"];
+      by_creation_time: ["_creationTime"];
+      by_document_and_org: ["orgId", "documentId", "_creationTime"];
+      by_org: ["orgId", "_creationTime"];
+      by_property_and_org: ["orgId", "propertyId", "_creationTime"];
+      unique_document_property: [
+        "orgId",
+        "documentId",
+        "propertyId",
+        "_creationTime",
+      ];
+    };
+    searchIndexes: {};
+    vectorIndexes: {};
+  };
+  documents: {
+    document: {
+      description?: null | string;
+      fileCategory: "image" | "video" | "pdf" | "audio" | "document" | "other";
+      fileSizeBytes: number;
+      mimeType: string;
+      orgId: string;
+      originalFileName: string;
+      storageKey: string;
+      title: string;
+      uploadedAt: number;
+      _id: Id<"documents">;
+      _creationTime: number;
+    };
+    fieldPaths:
+      | "_creationTime"
+      | "_id"
+      | "description"
+      | "fileCategory"
+      | "fileSizeBytes"
+      | "mimeType"
+      | "orgId"
+      | "originalFileName"
+      | "storageKey"
+      | "title"
+      | "uploadedAt";
+    indexes: {
+      by_id: ["_id"];
+      by_creation_time: ["_creationTime"];
+      by_org: ["orgId", "_creationTime"];
+      by_org_and_uploaded_at: ["orgId", "uploadedAt", "_creationTime"];
+    };
+    searchIndexes: {};
+    vectorIndexes: {};
+  };
+  documentTags: {
+    document: {
+      documentId: Id<"documents">;
+      orgId: string;
+      tagId: Id<"tags">;
+      _id: Id<"documentTags">;
+      _creationTime: number;
+    };
+    fieldPaths: "_creationTime" | "_id" | "documentId" | "orgId" | "tagId";
+    indexes: {
+      by_id: ["_id"];
+      by_creation_time: ["_creationTime"];
+      by_document_and_org: ["orgId", "documentId", "_creationTime"];
+      by_org: ["orgId", "_creationTime"];
+      by_tag_and_org: ["orgId", "tagId", "_creationTime"];
+      unique_document_tag: ["orgId", "documentId", "tagId", "_creationTime"];
+    };
+    searchIndexes: {};
+    vectorIndexes: {};
+  };
+  documentUnits: {
+    document: {
+      documentId: Id<"documents">;
+      orgId: string;
+      unitId: Id<"units">;
+      _id: Id<"documentUnits">;
+      _creationTime: number;
+    };
+    fieldPaths: "_creationTime" | "_id" | "documentId" | "orgId" | "unitId";
+    indexes: {
+      by_id: ["_id"];
+      by_creation_time: ["_creationTime"];
+      by_document_and_org: ["orgId", "documentId", "_creationTime"];
+      by_org: ["orgId", "_creationTime"];
+      by_unit_and_org: ["orgId", "unitId", "_creationTime"];
+      unique_document_unit: ["orgId", "documentId", "unitId", "_creationTime"];
+    };
+    searchIndexes: {};
+    vectorIndexes: {};
+  };
+  jwks: {
+    document: {
+      createdAt: number;
+      expiresAt?: null | number;
+      privateKey: string;
+      publicKey: string;
+      _id: Id<"jwks">;
+      _creationTime: number;
+    };
+    fieldPaths:
+      | "_creationTime"
+      | "_id"
+      | "createdAt"
+      | "expiresAt"
+      | "privateKey"
+      | "publicKey";
     indexes: {
       by_id: ["_id"];
       by_creation_time: ["_creationTime"];
@@ -348,6 +546,148 @@ export type DataModel = {
       by_creation_time: ["_creationTime"];
       by_migration_id: ["migrationId", "_creationTime"];
       by_status: ["status", "_creationTime"];
+    };
+    searchIndexes: {};
+    vectorIndexes: {};
+  };
+  properties: {
+    document: {
+      name: string;
+      orgId: string;
+      _id: Id<"properties">;
+      _creationTime: number;
+    };
+    fieldPaths: "_creationTime" | "_id" | "name" | "orgId";
+    indexes: {
+      by_id: ["_id"];
+      by_creation_time: ["_creationTime"];
+      by_org: ["orgId", "_creationTime"];
+    };
+    searchIndexes: {};
+    vectorIndexes: {};
+  };
+  session: {
+    document: {
+      createdAt: number;
+      expiresAt: number;
+      ipAddress?: null | string;
+      token: string;
+      updatedAt: number;
+      userAgent?: null | string;
+      userId: string;
+      _id: Id<"session">;
+      _creationTime: number;
+    };
+    fieldPaths:
+      | "_creationTime"
+      | "_id"
+      | "createdAt"
+      | "expiresAt"
+      | "ipAddress"
+      | "token"
+      | "updatedAt"
+      | "userAgent"
+      | "userId";
+    indexes: {
+      by_id: ["_id"];
+      by_creation_time: ["_creationTime"];
+      expiresAt: ["expiresAt", "_creationTime"];
+      expiresAt_userId: ["expiresAt", "userId", "_creationTime"];
+      session_token_unique: ["token", "_creationTime"];
+      userId: ["userId", "_creationTime"];
+    };
+    searchIndexes: {};
+    vectorIndexes: {};
+  };
+  tags: {
+    document: {
+      name: string;
+      orgId: string;
+      _id: Id<"tags">;
+      _creationTime: number;
+    };
+    fieldPaths: "_creationTime" | "_id" | "name" | "orgId";
+    indexes: {
+      by_id: ["_id"];
+      by_creation_time: ["_creationTime"];
+      by_org: ["orgId", "_creationTime"];
+    };
+    searchIndexes: {};
+    vectorIndexes: {};
+  };
+  units: {
+    document: {
+      name: string;
+      orgId: string;
+      propertyId: Id<"properties">;
+      _id: Id<"units">;
+      _creationTime: number;
+    };
+    fieldPaths: "_creationTime" | "_id" | "name" | "orgId" | "propertyId";
+    indexes: {
+      by_id: ["_id"];
+      by_creation_time: ["_creationTime"];
+      by_org: ["orgId", "_creationTime"];
+      by_property_and_org: ["orgId", "propertyId", "_creationTime"];
+    };
+    searchIndexes: {};
+    vectorIndexes: {};
+  };
+  user: {
+    document: {
+      createdAt: number;
+      email: string;
+      emailVerified: boolean;
+      image?: null | string;
+      name: string;
+      updatedAt: number;
+      userId?: null | string;
+      _id: Id<"user">;
+      _creationTime: number;
+    };
+    fieldPaths:
+      | "_creationTime"
+      | "_id"
+      | "createdAt"
+      | "email"
+      | "emailVerified"
+      | "image"
+      | "name"
+      | "updatedAt"
+      | "userId";
+    indexes: {
+      by_id: ["_id"];
+      by_creation_time: ["_creationTime"];
+      email_name: ["email", "name", "_creationTime"];
+      name: ["name", "_creationTime"];
+      user_email_unique: ["email", "_creationTime"];
+    };
+    searchIndexes: {};
+    vectorIndexes: {};
+  };
+  verification: {
+    document: {
+      createdAt: number;
+      expiresAt: number;
+      identifier: string;
+      updatedAt: number;
+      value: string;
+      _id: Id<"verification">;
+      _creationTime: number;
+    };
+    fieldPaths:
+      | "_creationTime"
+      | "_id"
+      | "createdAt"
+      | "expiresAt"
+      | "identifier"
+      | "updatedAt"
+      | "value";
+    indexes: {
+      by_id: ["_id"];
+      by_creation_time: ["_creationTime"];
+      expiresAt: ["expiresAt", "_creationTime"];
+      identifier: ["identifier", "_creationTime"];
     };
     searchIndexes: {};
     vectorIndexes: {};

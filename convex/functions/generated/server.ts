@@ -32,9 +32,7 @@ const ormFunctions: OrmFunctions = {
 const ormSchema = schema;
 
 registerProcedureNameLookup(
-  {
-  "messages.ts": [{ column: 3, line: 32, name: "messages:create" }, { column: 3, line: 15, name: "messages:list" }],
-},
+  {},
   "convex/functions"
 );
 
