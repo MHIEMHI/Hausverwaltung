@@ -20,6 +20,7 @@ import type {
 } from '../_generated/server';
 import { httpAction, internalMutation } from '../_generated/server';
 import schema from '../schema';
+import { migrations } from '../migrations/manifest';
 
 
 const ormFunctions: OrmFunctions = {
@@ -32,13 +33,23 @@ const ormFunctions: OrmFunctions = {
 const ormSchema = schema;
 
 registerProcedureNameLookup(
-  {},
+  {
+  "contacts.ts": [{ column: 3, line: 46, name: "contacts:count" }, { column: 3, line: 153, name: "contacts:create" }, { column: 3, line: 30, name: "contacts:list" }, { column: 3, line: 83, name: "contacts:listOptions" }, { column: 3, line: 188, name: "contacts:remove" }, { column: 3, line: 131, name: "contacts:resolveOptions" }, { column: 3, line: 58, name: "contacts:search" }, { column: 3, line: 106, name: "contacts:searchOptions" }, { column: 3, line: 171, name: "contacts:update" }],
+  "documents.actions.ts": [{ column: 3, line: 65, name: "documents.actions:completeUpload" }, { column: 3, line: 122, name: "documents.actions:refreshPreviewUrl" }, { column: 3, line: 34, name: "documents.actions:requestUpload" }],
+  "documents.ts": [{ column: 3, line: 276, name: "documents:count" }, { column: 3, line: 694, name: "documents:demoOrganizationId" }, { column: 3, line: 687, name: "documents:firstOrganizationId" }, { column: 3, line: 315, name: "documents:get" }, { column: 3, line: 445, name: "documents:getRecord" }, { column: 3, line: 400, name: "documents:insertRecord" }, { column: 3, line: 236, name: "documents:list" }, { column: 3, line: 185, name: "documents:listFiltered" }, { column: 3, line: 307, name: "documents:listOrganizationIds" }, { column: 3, line: 299, name: "documents:refreshOrgDocumentCount" }, { column: 3, line: 863, name: "documents:remove" }, { column: 3, line: 371, name: "documents:repairRelationLinks" }, { column: 3, line: 340, name: "documents:save" }, { column: 3, line: 283, name: "documents:scheduleDocumentCountRefresh" }, { column: 3, line: 820, name: "documents:seedDemoLibrary" }, { column: 3, line: 583, name: "documents:seedDocumentBatch" }, { column: 3, line: 499, name: "documents:seedEnsureEntities" }, { column: 3, line: 784, name: "documents:seedLibrary" }, { column: 3, line: 712, name: "documents:seedProgress" }, { column: 3, line: 803, name: "documents:seedTestData" }, { column: 3, line: 467, name: "documents:updatePreviewUrl" }],
+  "organizations.ts": [{ column: 3, line: 20, name: "organizations:activate" }, { column: 3, line: 101, name: "organizations:joinByName" }, { column: 3, line: 76, name: "organizations:renameOrg" }, { column: 3, line: 145, name: "organizations:seedDemo" }],
+  "org_scope.ts": [{ column: 3, line: 10, name: "org_scope:resolveOrgIdQuery" }],
+  "properties.ts": [{ column: 3, line: 41, name: "properties:count" }, { column: 3, line: 139, name: "properties:create" }, { column: 3, line: 29, name: "properties:list" }, { column: 3, line: 77, name: "properties:listOptions" }, { column: 3, line: 164, name: "properties:remove" }, { column: 3, line: 125, name: "properties:resolveOptions" }, { column: 3, line: 53, name: "properties:search" }, { column: 3, line: 100, name: "properties:searchOptions" }, { column: 3, line: 150, name: "properties:update" }],
+  "tags.ts": [{ column: 3, line: 41, name: "tags:count" }, { column: 3, line: 139, name: "tags:create" }, { column: 3, line: 29, name: "tags:list" }, { column: 3, line: 77, name: "tags:listOptions" }, { column: 3, line: 164, name: "tags:remove" }, { column: 3, line: 125, name: "tags:resolveOptions" }, { column: 3, line: 53, name: "tags:search" }, { column: 3, line: 100, name: "tags:searchOptions" }, { column: 3, line: 150, name: "tags:update" }],
+  "units.ts": [{ column: 3, line: 73, name: "units:count" }, { column: 3, line: 232, name: "units:create" }, { column: 3, line: 50, name: "units:list" }, { column: 3, line: 117, name: "units:listOptions" }, { column: 3, line: 269, name: "units:remove" }, { column: 3, line: 201, name: "units:resolveOptions" }, { column: 3, line: 85, name: "units:search" }, { column: 3, line: 152, name: "units:searchOptions" }, { column: 3, line: 252, name: "units:update" }],
+},
   "convex/functions"
 );
 
 export const orm = createOrm({
   schema: ormSchema,
   ormFunctions,
+  migrations,
   internalMutation,
 });
 

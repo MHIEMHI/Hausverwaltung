@@ -13,9 +13,12 @@ Property-management app boilerplate: **Next.js 16** (App Router, Turbopack) + **
 Package manager is **Bun** (`packageManager: bun@1.3.14`). Run **two terminals**:
 
 ```bash
-bun run convex:dev   # kitcn dev — local Convex backend + codegen watch
+bun run convex:dev   # local Convex backend (use convex:dev:kitcn on first setup for .env bootstrap)
 bun run dev          # Next.js at http://localhost:3000
+bun run storage:local  # MinIO — only needed for live upload demo
 ```
+
+**Live demo:** see [DEMO.md](./DEMO.md) — sign up → **Load demo organization** → Documents library with ~48 sample files.
 
 First-time setup:
 
@@ -115,6 +118,17 @@ Pattern for new backend endpoints:
 | Missing `.env.local` | Run `bun run convex:dev` once; it bootstraps local Convex |
 | `migration up failed in dev` | Usually non-blocking on first run; try `bun run kitcn migrate up` |
 | Port 3000 in use | Stop other Next.js instances or change port: `next dev -p 3001` |
+| Document upload CORS error | Local: `bun run storage:local`. Production: set `APP_ORIGIN` in `deploy/oracle-cloud/.env` to match `SITE_URL`, then `docker compose up -d --force-recreate minio-init` on the VM |
+| Presigned preview link expired | Call `documents.actions.refreshPreviewUrl` (links expire after 7 days) |
+
+## Document storage (Oracle Cloud + MinIO)
+
+| Environment | Backend | Config |
+|---|---|---|
+| Local | MinIO (`bun run storage:local`) | Defaults in `.env.local` / `convex/.env` |
+| Production | [Oracle Cloud Always Free + MinIO](deploy/oracle-cloud/README.md) | Caddy TLS on `STORAGE_DOMAIN`, `S3_FORCE_PATH_STYLE=true` |
+
+Set all `S3_*` variables in the **Convex** dashboard for production. Use `./deploy/oracle-cloud/print-convex-env.sh` on the VM after `docker compose up`. Preview URLs are presigned GET links (7-day TTL).
 
 ## Deploy
 

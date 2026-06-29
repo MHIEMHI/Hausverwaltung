@@ -1,0 +1,7 @@
+{
+	email {$ACME_EMAIL}
+}
+
+{$STORAGE_DOMAIN} {
+	reverse_proxy minio:9000
+}

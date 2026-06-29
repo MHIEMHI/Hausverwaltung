@@ -322,17 +322,32 @@ export type DataModel = {
     document: {
       contactId: Id<"contacts">;
       documentId: Id<"documents">;
+      documentUploadedAt?: null | number;
       orgId: string;
       _id: Id<"documentContacts">;
       _creationTime: number;
     };
-    fieldPaths: "_creationTime" | "_id" | "contactId" | "documentId" | "orgId";
+    fieldPaths:
+      | "_creationTime"
+      | "_id"
+      | "contactId"
+      | "documentId"
+      | "documentUploadedAt"
+      | "orgId";
     indexes: {
       by_id: ["_id"];
       by_creation_time: ["_creationTime"];
+      by_contact: ["contactId", "_creationTime"];
       by_contact_and_org: ["orgId", "contactId", "_creationTime"];
+      by_document: ["documentId", "_creationTime"];
       by_document_and_org: ["orgId", "documentId", "_creationTime"];
       by_org: ["orgId", "_creationTime"];
+      by_org_contact_uploaded: [
+        "orgId",
+        "contactId",
+        "documentUploadedAt",
+        "_creationTime",
+      ];
       unique_document_contact: [
         "orgId",
         "documentId",
@@ -346,17 +361,32 @@ export type DataModel = {
   documentProperties: {
     document: {
       documentId: Id<"documents">;
+      documentUploadedAt?: null | number;
       orgId: string;
       propertyId: Id<"properties">;
       _id: Id<"documentProperties">;
       _creationTime: number;
     };
-    fieldPaths: "_creationTime" | "_id" | "documentId" | "orgId" | "propertyId";
+    fieldPaths:
+      | "_creationTime"
+      | "_id"
+      | "documentId"
+      | "documentUploadedAt"
+      | "orgId"
+      | "propertyId";
     indexes: {
       by_id: ["_id"];
       by_creation_time: ["_creationTime"];
+      by_document: ["documentId", "_creationTime"];
       by_document_and_org: ["orgId", "documentId", "_creationTime"];
       by_org: ["orgId", "_creationTime"];
+      by_org_property_uploaded: [
+        "orgId",
+        "propertyId",
+        "documentUploadedAt",
+        "_creationTime",
+      ];
+      by_property: ["propertyId", "_creationTime"];
       by_property_and_org: ["orgId", "propertyId", "_creationTime"];
       unique_document_property: [
         "orgId",
@@ -370,14 +400,23 @@ export type DataModel = {
   };
   documents: {
     document: {
+      contactLinkCount?: null | number;
       description?: null | string;
       fileCategory: "image" | "video" | "pdf" | "audio" | "document" | "other";
       fileSizeBytes: number;
+      hasContactLinks?: null | boolean;
+      hasPropertyLinks?: null | boolean;
+      hasTagLinks?: null | boolean;
+      hasUnitLinks?: null | boolean;
       mimeType: string;
       orgId: string;
       originalFileName: string;
+      previewUrl: string;
+      propertyLinkCount?: null | number;
       storageKey: string;
+      tagLinkCount?: null | number;
       title: string;
+      unitLinkCount?: null | number;
       uploadedAt: number;
       _id: Id<"documents">;
       _creationTime: number;
@@ -385,20 +424,54 @@ export type DataModel = {
     fieldPaths:
       | "_creationTime"
       | "_id"
+      | "contactLinkCount"
       | "description"
       | "fileCategory"
       | "fileSizeBytes"
+      | "hasContactLinks"
+      | "hasPropertyLinks"
+      | "hasTagLinks"
+      | "hasUnitLinks"
       | "mimeType"
       | "orgId"
       | "originalFileName"
+      | "previewUrl"
+      | "propertyLinkCount"
       | "storageKey"
+      | "tagLinkCount"
       | "title"
+      | "unitLinkCount"
       | "uploadedAt";
     indexes: {
       by_id: ["_id"];
       by_creation_time: ["_creationTime"];
       by_org: ["orgId", "_creationTime"];
       by_org_and_uploaded_at: ["orgId", "uploadedAt", "_creationTime"];
+      by_org_has_contacts_uploaded: [
+        "orgId",
+        "hasContactLinks",
+        "uploadedAt",
+        "_creationTime",
+      ];
+      by_org_has_properties_uploaded: [
+        "orgId",
+        "hasPropertyLinks",
+        "uploadedAt",
+        "_creationTime",
+      ];
+      by_org_has_tags_uploaded: [
+        "orgId",
+        "hasTagLinks",
+        "uploadedAt",
+        "_creationTime",
+      ];
+      by_org_has_units_uploaded: [
+        "orgId",
+        "hasUnitLinks",
+        "uploadedAt",
+        "_creationTime",
+      ];
+      unique_org_storage_key: ["orgId", "storageKey", "_creationTime"];
     };
     searchIndexes: {};
     vectorIndexes: {};
@@ -406,17 +479,32 @@ export type DataModel = {
   documentTags: {
     document: {
       documentId: Id<"documents">;
+      documentUploadedAt?: null | number;
       orgId: string;
       tagId: Id<"tags">;
       _id: Id<"documentTags">;
       _creationTime: number;
     };
-    fieldPaths: "_creationTime" | "_id" | "documentId" | "orgId" | "tagId";
+    fieldPaths:
+      | "_creationTime"
+      | "_id"
+      | "documentId"
+      | "documentUploadedAt"
+      | "orgId"
+      | "tagId";
     indexes: {
       by_id: ["_id"];
       by_creation_time: ["_creationTime"];
+      by_document: ["documentId", "_creationTime"];
       by_document_and_org: ["orgId", "documentId", "_creationTime"];
       by_org: ["orgId", "_creationTime"];
+      by_org_tag_uploaded: [
+        "orgId",
+        "tagId",
+        "documentUploadedAt",
+        "_creationTime",
+      ];
+      by_tag: ["tagId", "_creationTime"];
       by_tag_and_org: ["orgId", "tagId", "_creationTime"];
       unique_document_tag: ["orgId", "documentId", "tagId", "_creationTime"];
     };
@@ -426,19 +514,66 @@ export type DataModel = {
   documentUnits: {
     document: {
       documentId: Id<"documents">;
+      documentUploadedAt?: null | number;
       orgId: string;
       unitId: Id<"units">;
       _id: Id<"documentUnits">;
       _creationTime: number;
     };
-    fieldPaths: "_creationTime" | "_id" | "documentId" | "orgId" | "unitId";
+    fieldPaths:
+      | "_creationTime"
+      | "_id"
+      | "documentId"
+      | "documentUploadedAt"
+      | "orgId"
+      | "unitId";
     indexes: {
       by_id: ["_id"];
       by_creation_time: ["_creationTime"];
+      by_document: ["documentId", "_creationTime"];
       by_document_and_org: ["orgId", "documentId", "_creationTime"];
       by_org: ["orgId", "_creationTime"];
+      by_org_unit_uploaded: [
+        "orgId",
+        "unitId",
+        "documentUploadedAt",
+        "_creationTime",
+      ];
+      by_unit: ["unitId", "_creationTime"];
       by_unit_and_org: ["orgId", "unitId", "_creationTime"];
       unique_document_unit: ["orgId", "documentId", "unitId", "_creationTime"];
+    };
+    searchIndexes: {};
+    vectorIndexes: {};
+  };
+  invitation: {
+    document: {
+      createdAt?: number;
+      email: string;
+      expiresAt: number;
+      inviterId: Id<"user">;
+      organizationId: Id<"organization">;
+      role?: null | string;
+      status: string;
+      _id: Id<"invitation">;
+      _creationTime: number;
+    };
+    fieldPaths:
+      | "_creationTime"
+      | "_id"
+      | "createdAt"
+      | "email"
+      | "expiresAt"
+      | "inviterId"
+      | "organizationId"
+      | "role"
+      | "status";
+    indexes: {
+      by_id: ["_id"];
+      by_creation_time: ["_creationTime"];
+      email: ["email", "_creationTime"];
+      organizationId: ["organizationId", "_creationTime"];
+      organizationId_status: ["organizationId", "status", "_creationTime"];
     };
     searchIndexes: {};
     vectorIndexes: {};
@@ -462,6 +597,33 @@ export type DataModel = {
     indexes: {
       by_id: ["_id"];
       by_creation_time: ["_creationTime"];
+    };
+    searchIndexes: {};
+    vectorIndexes: {};
+  };
+  member: {
+    document: {
+      createdAt?: number;
+      organizationId: Id<"organization">;
+      role: string;
+      userId: Id<"user">;
+      _id: Id<"member">;
+      _creationTime: number;
+    };
+    fieldPaths:
+      | "_creationTime"
+      | "_id"
+      | "createdAt"
+      | "organizationId"
+      | "role"
+      | "userId";
+    indexes: {
+      by_id: ["_id"];
+      by_creation_time: ["_creationTime"];
+      organizationId: ["organizationId", "_creationTime"];
+      organizationId_role: ["organizationId", "role", "_creationTime"];
+      organizationId_userId: ["organizationId", "userId", "_creationTime"];
+      userId: ["userId", "_creationTime"];
     };
     searchIndexes: {};
     vectorIndexes: {};
@@ -550,6 +712,33 @@ export type DataModel = {
     searchIndexes: {};
     vectorIndexes: {};
   };
+  organization: {
+    document: {
+      createdAt?: number;
+      logo?: null | string;
+      metadata?: null | any;
+      name: string;
+      slug: string;
+      _id: Id<"organization">;
+      _creationTime: number;
+    };
+    fieldPaths:
+      | "_creationTime"
+      | "_id"
+      | "createdAt"
+      | "logo"
+      | "metadata"
+      | "name"
+      | "slug";
+    indexes: {
+      by_id: ["_id"];
+      by_creation_time: ["_creationTime"];
+      name: ["name", "_creationTime"];
+      slug: ["slug", "_creationTime"];
+    };
+    searchIndexes: {};
+    vectorIndexes: {};
+  };
   properties: {
     document: {
       name: string;
@@ -568,6 +757,7 @@ export type DataModel = {
   };
   session: {
     document: {
+      activeOrganizationId?: null | Id<"organization">;
       createdAt: number;
       expiresAt: number;
       ipAddress?: null | string;
@@ -581,6 +771,7 @@ export type DataModel = {
     fieldPaths:
       | "_creationTime"
       | "_id"
+      | "activeOrganizationId"
       | "createdAt"
       | "expiresAt"
       | "ipAddress"
@@ -628,6 +819,7 @@ export type DataModel = {
       by_id: ["_id"];
       by_creation_time: ["_creationTime"];
       by_org: ["orgId", "_creationTime"];
+      by_property: ["propertyId", "_creationTime"];
       by_property_and_org: ["orgId", "propertyId", "_creationTime"];
     };
     searchIndexes: {};
