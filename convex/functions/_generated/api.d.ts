@@ -309,7 +309,7 @@ export declare const api: {
     seedDemoLibrary: FunctionReference<
       "action",
       "public",
-      {},
+      { organizationId?: string },
       {
         contacts: number;
         documents: number;
@@ -869,6 +869,12 @@ export declare const internal: {
     };
   };
   org_scope: {
+    requireOrgMemberQuery: FunctionReference<
+      "query",
+      "internal",
+      { organizationId: string; userId: string },
+      string
+    >;
     resolveOrgIdQuery: FunctionReference<
       "query",
       "internal",

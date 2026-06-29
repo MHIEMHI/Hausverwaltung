@@ -14,6 +14,7 @@ import type { ActionCtx, MutationCtx, QueryCtx } from './server';
 import type { OrmTriggerContext } from 'kitcn/orm';
 
 const procedureRegistry = {
+  "requireOrgMemberQuery": ["query", typedProcedureResolver(createGeneratedFunctionReference<"query", "internal", typeof import("../org_scope").requireOrgMemberQuery>("org_scope:requireOrgMemberQuery"), () => (require("../org_scope") as Record<string, unknown>)["requireOrgMemberQuery"])],
   "resolveOrgIdQuery": ["query", typedProcedureResolver(createGeneratedFunctionReference<"query", "internal", typeof import("../org_scope").resolveOrgIdQuery>("org_scope:resolveOrgIdQuery"), () => (require("../org_scope") as Record<string, unknown>)["resolveOrgIdQuery"])],
 } as const;
 

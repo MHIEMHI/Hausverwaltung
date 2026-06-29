@@ -1,7 +1,6 @@
 'use client';
 
 import { useMutation } from '@tanstack/react-query';
-import { useAuth } from 'kitcn/react';
 import { useState } from 'react';
 
 import { Button } from '@/components/ui/button';
@@ -11,6 +10,7 @@ import {
 } from '@/lib/activate-organization';
 import { authClient } from '@/lib/convex/auth-client';
 import { useCRPC } from '@/lib/convex/crpc';
+import { useAuthReady } from '@/lib/use-auth-ready';
 import {
   getDefaultOrgId,
   setDefaultOrgId,
@@ -33,7 +33,7 @@ function slugify(name: string) {
 
 export default function OrganizationsPage() {
   const crpc = useCRPC();
-  const { isAuthenticated, isLoading: authLoading } = useAuth();
+  const { authReady, authLoading, isAuthenticated } = useAuthReady();
   const { organizations, activeOrg, isPending: orgsLoading } = useWorkspaceOrg();
 
   const [createName, setCreateName] = useState('');
@@ -51,7 +51,7 @@ export default function OrganizationsPage() {
 
   const defaultOrgId = getDefaultOrgId();
   const defaultOrg = organizations?.find((org) => org.id === defaultOrgId);
-  const actionsDisabled = busy || authLoading || !isAuthenticated;
+  const actionsDisabled = busy || authLoading || !authReady;
 
   async function continueWithOrg(organizationId: string) {
     setError(null);
@@ -126,7 +126,9 @@ export default function OrganizationsPage() {
       if (saveAsDefault) {
         setDefaultOrgId(seeded.organizationId);
       }
-      await seedDemoLibrary.mutateAsync(undefined);
+      await seedDemoLibrary.mutateAsync({
+        organizationId: seeded.organizationId,
+      });
       goToAppLanding('/documents', seeded.organizationId);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Could not load demo data');
@@ -134,11 +136,21 @@ export default function OrganizationsPage() {
     }
   }
 
-  if (authLoading) {
+  if (authLoading || (isAuthenticated && !authReady)) {
     return (
       <div className="mx-auto flex min-h-[70vh] w-full max-w-lg flex-col justify-center">
         <p className="text-center text-sm text-muted-foreground">
           Preparing your session…
+        </p>
+      </div>
+    );
+  }
+
+  if (!isAuthenticated) {
+    return (
+      <div className="mx-auto flex min-h-[70vh] w-full max-w-lg flex-col justify-center">
+        <p className="text-center text-sm text-muted-foreground">
+          Sign in to choose an organization.
         </p>
       </div>
     );

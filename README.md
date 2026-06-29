@@ -67,7 +67,33 @@ Do **not** commit `.env.local` or other `.env*` files.
 
 ### Try the demo
 
-See [DEMO.md](./DEMO.md) for a walkthrough: sign up → **Load demo organization** → explore the document library and admin CRUD.
+See [DEMO.md](./DEMO.md) for a presenter walkthrough. Quick path:
+
+1. Start Convex + Next.js (see above).
+2. Sign up at [http://localhost:3000](http://localhost:3000).
+3. Click **Load demo organization** — creates/joins *Hausverwaltung Demo*, seeds ~48 sample documents, and opens **Documents**.
+
+### Seed data locally
+
+| Method | When to use | What it loads |
+|--------|-------------|---------------|
+| **Load demo organization** (UI at `/orgs`) | Default for new developers and demos | Demo org + 15 contacts, 8 properties, 20 units, 12 tags, ~48 documents |
+| **Load sample documents** (Documents empty state) | Joined the demo org but the library is empty | Same ~48-document preset for the active org |
+| **`bun run seed:documents`** (CLI) | Stress-testing filters/pagination | 10,000 seed documents into the demo org (requires `convex:dev` running and demo org created first) |
+
+**CLI seed prerequisites:** sign in once and click **Load demo organization** (or create any org) so a workspace exists. Then, with `bun run convex:dev` running:
+
+```bash
+bun run seed:documents
+```
+
+The script is idempotent — it skips work if the target org already has 10k seed documents. Refresh document counts after a large seed:
+
+```bash
+bun run refresh:document-counts
+```
+
+Sample document previews use external CDN URLs (internet required). User uploads need MinIO (`bun run storage:local`).
 
 ## Useful scripts
 
@@ -76,6 +102,8 @@ bun run typecheck   # TypeScript (app + Convex)
 bun run lint        # ESLint
 bun run build       # Production build
 bun run codegen     # Regenerate CRPC/API types after backend changes
+bun run seed:documents          # 10k stress-test library (see above)
+bun run refresh:document-counts # Recompute org document counts
 bun test            # Run tests
 ```
 

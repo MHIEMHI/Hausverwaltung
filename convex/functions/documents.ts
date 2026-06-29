@@ -26,7 +26,7 @@ import {
   queryFilteredDocumentsAtIndex,
   queryLastDocumentPage,
 } from '../lib/document-filter-query';
-import { orgAction, orgMutation, orgQuery, privateAction, privateMutation, privateQuery } from '../lib/crpc';
+import { orgAction, orgMutation, orgQuery, authAction, privateAction, privateMutation, privateQuery } from '../lib/crpc';
 import {
   defaultDocumentFilters,
   documentFiltersInput,
@@ -815,16 +815,26 @@ export const seedTestData = orgAction
     };
   });
 
-export const seedDemoLibrary = orgAction
+export const seedDemoLibrary = authAction
+  .input(z.object({ organizationId: z.string().optional() }))
   .output(seedDemoLibraryOutput)
-  .action(async ({ ctx }) => {
+  .action(async ({ ctx, input }) => {
+    const orgId = input.organizationId
+      ? await ctx.runQuery(internal.org_scope.requireOrgMemberQuery, {
+          userId: ctx.userId,
+          organizationId: input.organizationId,
+        })
+      : await ctx.runQuery(internal.org_scope.resolveOrgIdQuery, {
+          userId: ctx.userId,
+        });
+
     const progress = await ctx.runQuery(internal.documents.seedProgress, {
-      orgId: ctx.orgId,
+      orgId,
     });
 
     if (progress.seededCount >= DEMO_LIBRARY_PRESET.documentCount) {
       await ctx.runMutation(internal.documents.refreshOrgDocumentCount, {
-        orgId: ctx.orgId,
+        orgId,
       });
 
       return {
@@ -839,10 +849,10 @@ export const seedDemoLibrary = orgAction
 
     const result = await runSeedLibrary(
       ctx,
-      ctx.orgId,
+      orgId,
       {
         ...DEMO_LIBRARY_PRESET,
-        orgId: ctx.orgId,
+        orgId,
       },
       { startDocumentCount: progress.seededCount }
     );
